@@ -14,9 +14,16 @@ Highlighting for the full NekoMaid language:
   styles.
 - Conditions and loops: `if`, `for local x of`, and `class name if ...`.
 - Events and triggers: `emit ... on <interaction>`, `on <trigger>(...)`,
-  with unknown interaction and trigger names marked as errors.
-- Animations: `animation`, `keyframes`, and
-  `play ... for ... at ... loop ... then play ...`.
+  with unknown interaction and trigger names marked as errors. Trigger
+  arguments are colored by kind: animation names for `animation-end` and
+  `animation-stop`, property names for `property-changed` and
+  `target-changed`, and class names for `class-added` and `class-removed`.
+- Animations: `animation`, `keyframes`, `emit` inside keyframes,
+  `play ... for ... at ... loop ... continue`, and chains with
+  `and play`, `then play` and `then emit`.
+- Property flags: `inherit` and `target` after a value, and the `current`
+  and `target` keywords in keyframes, including `target.width`.
+- Metadata properties (`meta-*`), colored apart from built-in properties.
 - Expressions: numbers with units (`px`, `%`, `s`, `ms`, `deg`), colors,
   strings with escapes, lists, dicts, operators, `if ... then ... else`,
   field access and builtin functions.
