@@ -1,116 +1,718 @@
 {
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
   "name": "NekoMaid UI",
+  "scopeName": "source.neko_ui",
   "patterns": [
-    { "include": "#import" },
-    { "include": "#class" },
-    { "include": "#widget" },
-    { "include": "#equals" },
-    { "include": "#semi" },
-    { "include": "#brace" },
-    { "include": "#strings-double" },
-    { "include": "#strings-single" },
-    { "include": "#strings-tick" },
-    { "include": "#variable-ref" },
-    { "include": "#colors" },
-    { "include": "#numbers" },
-    { "include": "#boolean" },
-    { "include": "#comments" },
-    { "include": "#property" },
-    { "include": "#selector" },
-    { "include": "#variables" },
-    { "include": "#simple-strings" }
+    {
+      "include": "#statements"
+    }
   ],
   "repository": {
-    "import": {
-      "name": "keyword.control.nekomaid",
-      "match": "\\b(import|output)\\b"
-    },
-    "equals": {
-      "name": "keyword.operator.assignment.nekomaid",
-      "match": "="
-    },
-    "semi": {
-      "name": "punctuation.semi.nekomaid",
-      "match": ";"
-    },
-    "brace": {
-      "name": "punctuation.brackets.curly.nekomaid",
-      "match": "\\{|\\}"
-    },
-    "strings-double": {
-      "name": "string.quoted.double.nekomaid",
-      "match": "\".*\""
-    },
-    "strings-single": {
-      "name": "string.quoted.single.nekomaid",
-      "match": "'.*'"
-    },
-    "strings-tick": {
-      "name": "string.quoted.other.nekomaid",
-      "match": "`.*`"
-    },
-    "variable-ref": {
-      "name": "variable.name.nekomaid",
-      "match": "\\$[a-zA-Z_][a-zA-Z0-9_-]*\\b"
-    },
-    "colors": {
-      "name": "constant.other.nekomaid",
-      "match": "(#[a-fA-F0-9]+)\\b"
-    },
-    "numbers": {
-      "name": "constant.numeric.nekomaid",
-      "match": "\\b\\-?(\\d+(\\.\\d*)?|\\.\\d+)(%|px\\b|\\b)"
-    },
-    "boolean": {
-      "name": "constant.language.boolean.nekomaid",
-      "match": "\\b([Tt]rue|[Ff]alse)\\b"
+    "statements": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#import"
+        },
+        {
+          "include": "#variable-declaration"
+        },
+        {
+          "include": "#def"
+        },
+        {
+          "include": "#animation"
+        },
+        {
+          "include": "#keyframes"
+        },
+        {
+          "include": "#element-header"
+        },
+        {
+          "include": "#class"
+        },
+        {
+          "include": "#output"
+        },
+        {
+          "include": "#trigger"
+        },
+        {
+          "include": "#emit"
+        },
+        {
+          "include": "#play"
+        },
+        {
+          "include": "#property"
+        },
+        {
+          "include": "#punctuation"
+        },
+        {
+          "include": "#expression"
+        }
+      ]
     },
     "comments": {
-      "name": "comment.line.double-slash.nekomaid",
-      "begin": "//",
-      "end": "$\\n?"
+      "patterns": [
+        {
+          "name": "comment.block.nekomaid",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.nekomaid"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.nekomaid"
+            }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.nekomaid",
+          "begin": "//",
+          "end": "$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.nekomaid"
+            }
+          }
+        }
+      ]
     },
-    "property": {
-      "name": "variable.parameter.nekomaid",
-      "match": "\\b([a-zA-Z_][a-zA-Z0-9_-]*)(\\s*)(:)",
+    "import": {
+      "begin": "\\b(import)\\b",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.import.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        }
+      ]
+    },
+    "variable-declaration": {
+      "comment": "var / local / input declarations: `local name = expr;`",
+      "begin": "\\b(var|local|input)\\s+([A-Za-z_][A-Za-z0-9_-]*)\\s*(=)",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.nekomaid"
+        },
+        "2": {
+          "name": "variable.other.definition.nekomaid"
+        },
+        "3": {
+          "name": "keyword.operator.assignment.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "def": {
+      "match": "\\b(def)\\s+([A-Za-z_][A-Za-z0-9_-]*)",
       "captures": {
-        "1": { "name": "variable.parameter.name.nekomaid" },
-        "3": { "name": "punctuation.separator.key-value.nekomaid" }
+        "1": {
+          "name": "storage.type.widget.nekomaid"
+        },
+        "2": {
+          "name": "entity.name.type.widget.nekomaid"
+        }
       }
     },
-    "widget": {
-      "match": "\\b(layout\\s+with|layout|with|style|def)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)\\b",
+    "animation": {
+      "match": "\\b(animation)\\s+([A-Za-z_][A-Za-z0-9_-]*)",
       "captures": {
-        "1": { "name": "storage.type.nekomaid" },
-        "2": { "name": "entity.name.class.nekomaid" }
+        "1": {
+          "name": "storage.type.animation.nekomaid"
+        },
+        "2": {
+          "name": "entity.name.function.animation.nekomaid"
+        }
       }
     },
-    "selector": {
-      "name": "entity.name.selector.nekomaid",
-      "match": "\\[+!][a-zA-Z_][a-zA-Z0-9_-]*\\b"
-    },
-    "simple-strings": {
-      "match": "\\b([a-zA-Z_][a-zA-Z0-9_-]*)\\s*(;)",
+    "keyframes": {
+      "match": "\\b(keyframes)\\b",
       "captures": {
-        "1": { "name": "string.quoted.other.nekomaid" },
-        "2": { "name": "punctuation.semi.nekomaid" }
+        "1": {
+          "name": "keyword.other.keyframes.nekomaid"
+        }
       }
     },
-    "variables": {
-      "match": "(\\bvar)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)\\b",
-      "captures": {
-        "1": { "name": "keyword.nekomaid" },
-        "2": { "name": "variable.name.nekomaid" }
-      }
+    "element-header": {
+      "comment": "`layout`, `with` and `style` headers, up to the body or `;`. Covers widget names, selectors and modifiers.",
+      "begin": "\\b(layout|with|style)\\s+(?:(\\*)|(div|p|span|img|button|slider|text-input|checkbox)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
+      "end": "(?=[{;])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.element.nekomaid"
+        },
+        "2": {
+          "name": "entity.name.tag.wildcard.nekomaid"
+        },
+        "3": {
+          "name": "entity.name.tag.native.nekomaid"
+        },
+        "4": {
+          "name": "entity.name.tag.widget.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "(\\+)([A-Za-z_][A-Za-z0-9_-]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.class.nekomaid"
+            },
+            "2": {
+              "name": "entity.other.attribute-name.class.nekomaid"
+            }
+          }
+        },
+        {
+          "match": "(!)([A-Za-z_][A-Za-z0-9_-]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.logical.not.nekomaid"
+            },
+            "2": {
+              "name": "entity.other.attribute-name.class.nekomaid"
+            }
+          }
+        },
+        {
+          "match": "\\b(in)\\s+([A-Za-z_][A-Za-z0-9_-]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.nekomaid"
+            },
+            "2": {
+              "name": "entity.name.label.output.nekomaid"
+            }
+          }
+        },
+        {
+          "match": "\\b(for)\\s+(local)\\s+([A-Za-z_][A-Za-z0-9_-]*)\\s+(of)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.loop.nekomaid"
+            },
+            "2": {
+              "name": "storage.type.nekomaid"
+            },
+            "3": {
+              "name": "variable.other.definition.nekomaid"
+            },
+            "4": {
+              "name": "keyword.control.loop.nekomaid"
+            }
+          }
+        },
+        {
+          "include": "#expression"
+        }
+      ]
     },
     "class": {
-      "match": "\\b(class)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)\\b",
+      "begin": "\\b(class)\\s+([A-Za-z_][A-Za-z0-9_-]*)",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.class.nekomaid"
+        },
+        "2": {
+          "name": "entity.other.attribute-name.class.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "output": {
+      "match": "\\b(output)\\b(?:\\s+([A-Za-z_][A-Za-z0-9_-]*))?",
       "captures": {
-        "1": { "name": "keyword.nekomaid" },
-        "2": { "name": "entity.name.class.nekomaid" }
+        "1": {
+          "name": "keyword.other.output.nekomaid"
+        },
+        "2": {
+          "name": "entity.name.label.output.nekomaid"
+        }
       }
+    },
+    "trigger": {
+      "comment": "`on <trigger>[(arg)] [local x] [if cond] {`",
+      "begin": "\\b(on)\\s+(?:(load|event|changed|change|push|class-added|class-removed)\\b|([A-Za-z_][A-Za-z0-9_-]*))",
+      "end": "(?=\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.trigger.nekomaid"
+        },
+        "2": {
+          "name": "support.function.trigger.nekomaid"
+        },
+        "3": {
+          "name": "invalid.illegal.trigger.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\b(local)\\s+([A-Za-z_][A-Za-z0-9_-]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.nekomaid"
+            },
+            "2": {
+              "name": "variable.other.definition.nekomaid"
+            }
+          }
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "emit": {
+      "comment": "`emit <expr> [on <interaction>] [if cond];`",
+      "begin": "\\b(emit)\\b",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.emit.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\b(on)\\s+(?:(down|press|up|release|click|hover|enter|leave|changed|change|submit|focus|blur)\\b|([A-Za-z_][A-Za-z0-9_-]*))",
+          "captures": {
+            "1": {
+              "name": "keyword.control.nekomaid"
+            },
+            "2": {
+              "name": "support.constant.interaction.nekomaid"
+            },
+            "3": {
+              "name": "invalid.illegal.interaction.nekomaid"
+            }
+          }
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "play": {
+      "comment": "`play <anim> [for t] [at speed] [loop n] [then play ...];`",
+      "begin": "\\b(play)\\s+(?:(none)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.play.nekomaid"
+        },
+        "2": {
+          "name": "constant.language.none.nekomaid"
+        },
+        "3": {
+          "name": "entity.name.function.animation.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\b(then)\\s+(play)\\s+(?:(none)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
+          "captures": {
+            "1": {
+              "name": "keyword.control.play.nekomaid"
+            },
+            "2": {
+              "name": "keyword.control.play.nekomaid"
+            },
+            "3": {
+              "name": "constant.language.none.nekomaid"
+            },
+            "4": {
+              "name": "entity.name.function.animation.nekomaid"
+            }
+          }
+        },
+        {
+          "match": "\\b(for|at|loop)\\b",
+          "name": "keyword.control.play.nekomaid"
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "property": {
+      "comment": "`name: value;` in layouts, styles, animations, keyframes and `on` blocks.",
+      "begin": "([A-Za-z_][A-Za-z0-9_-]*)\\s*(:)",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "support.type.property-name.nekomaid"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "match": "\\{",
+          "name": "punctuation.section.block.begin.nekomaid"
+        },
+        {
+          "match": "\\}",
+          "name": "punctuation.section.block.end.nekomaid"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      ]
+    },
+    "expression": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#variable-ref"
+        },
+        {
+          "include": "#color"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#constants"
+        },
+        {
+          "include": "#keyword-operators"
+        },
+        {
+          "include": "#function-call"
+        },
+        {
+          "include": "#dict-key"
+        },
+        {
+          "include": "#field-access"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#expression-punctuation"
+        },
+        {
+          "include": "#bare-word"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.nekomaid",
+          "begin": "\"",
+          "end": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.nekomaid"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.nekomaid"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.nekomaid",
+          "begin": "'",
+          "end": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.nekomaid"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.nekomaid"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.other.nekomaid",
+          "begin": "`",
+          "end": "`",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.nekomaid"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.nekomaid"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escape"
+            }
+          ]
+        }
+      ]
+    },
+    "string-escape": {
+      "match": "\\\\.",
+      "name": "constant.character.escape.nekomaid"
+    },
+    "variable-ref": {
+      "match": "(\\$)([A-Za-z_][A-Za-z0-9_-]*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.variable.nekomaid"
+        },
+        "2": {
+          "name": "variable.other.nekomaid"
+        }
+      },
+      "name": "meta.variable.nekomaid"
+    },
+    "color": {
+      "match": "(#)(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\\b",
+      "name": "constant.other.color.nekomaid",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.constant.nekomaid"
+        }
+      }
+    },
+    "number": {
+      "match": "(?<![A-Za-z0-9_])(\\d+(?:\\.\\d+)?)(px|%|ms|s|deg)?(?![A-Za-z0-9_])",
+      "captures": {
+        "1": {
+          "name": "constant.numeric.nekomaid"
+        },
+        "2": {
+          "name": "keyword.other.unit.nekomaid"
+        }
+      }
+    },
+    "constants": {
+      "patterns": [
+        {
+          "match": "\\b(true|false)\\b",
+          "name": "constant.language.boolean.nekomaid"
+        },
+        {
+          "match": "\\bnull\\b",
+          "name": "constant.language.null.nekomaid"
+        }
+      ]
+    },
+    "keyword-operators": {
+      "patterns": [
+        {
+          "match": "\\b(if|then|else)\\b",
+          "name": "keyword.control.conditional.nekomaid"
+        },
+        {
+          "match": "\\b(and|or|not)\\b",
+          "name": "keyword.operator.logical.nekomaid"
+        },
+        {
+          "match": "\\bis\\b",
+          "name": "keyword.operator.comparison.nekomaid"
+        }
+      ]
+    },
+    "function-call": {
+      "begin": "\\b(?:(len|str|num|type|default|upper|lower|trim|starts_with|ends_with|contains|replace|split|join|slice|reverse|keys|values|fixed|min|max|clamp|abs|floor|ceil|round|sqrt|sin|cos|lerp|px|percent|rgb|rgba|hsl|hsla|alpha|mix)|([A-Za-z_][A-Za-z0-9_-]*))\\s*(\\()",
+      "end": "\\)",
+      "beginCaptures": {
+        "1": {
+          "name": "support.function.builtin.nekomaid"
+        },
+        "2": {
+          "name": "entity.name.function.nekomaid"
+        },
+        "3": {
+          "name": "punctuation.definition.arguments.begin.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.arguments.end.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "dict-key": {
+      "match": "([A-Za-z_][A-Za-z0-9_-]*)\\s*(:)",
+      "captures": {
+        "1": {
+          "name": "meta.object-literal.key.nekomaid"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.nekomaid"
+        }
+      }
+    },
+    "field-access": {
+      "match": "(\\.)([A-Za-z_][A-Za-z0-9_-]*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.nekomaid"
+        },
+        "2": {
+          "name": "variable.other.property.nekomaid"
+        }
+      }
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "\\.\\.=?",
+          "name": "keyword.operator.range.nekomaid"
+        },
+        {
+          "match": "==|!=|<=|>=|<|>",
+          "name": "keyword.operator.comparison.nekomaid"
+        },
+        {
+          "match": "&&|\\|\\||!",
+          "name": "keyword.operator.logical.nekomaid"
+        },
+        {
+          "match": "\\*\\*|[-+*/%^]",
+          "name": "keyword.operator.arithmetic.nekomaid"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.nekomaid"
+        }
+      ]
+    },
+    "expression-punctuation": {
+      "patterns": [
+        {
+          "match": "\\[",
+          "name": "punctuation.definition.list.begin.nekomaid"
+        },
+        {
+          "match": "\\]",
+          "name": "punctuation.definition.list.end.nekomaid"
+        },
+        {
+          "match": "\\(",
+          "name": "punctuation.parenthesis.begin.nekomaid"
+        },
+        {
+          "match": "\\)",
+          "name": "punctuation.parenthesis.end.nekomaid"
+        },
+        {
+          "match": "\\{",
+          "name": "punctuation.definition.dict.begin.nekomaid"
+        },
+        {
+          "match": "\\}",
+          "name": "punctuation.definition.dict.end.nekomaid"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.nekomaid"
+        }
+      ]
+    },
+    "bare-word": {
+      "comment": "Bare identifiers are string constants, like `column`, `auto` or `red`.",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_-]*",
+      "name": "support.constant.property-value.nekomaid"
     }
-  },
-  "scopeName": "source.neko_ui"
+  }
 }
