@@ -2,7 +2,7 @@
   "name": "nekomaid-ui-lang",
   "displayName": "NekoMaid UI Lang",
   "description": "Adds syntax highlighting support for `.neko_ui` files.",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "publisher": "TheDudeFromCI",
   "repository": {
     "type": "git",
@@ -35,5 +35,11 @@
         "path": "./syntaxes/nekomaid.tmLanguage.json"
       }
     ]
-  }
+  },
+  "keywords": [
+    "nekomaid",
+    "neko_ui",
+    "bevy",
+    "ui"
+  ]
 }
