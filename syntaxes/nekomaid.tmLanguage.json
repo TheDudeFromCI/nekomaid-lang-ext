@@ -276,7 +276,7 @@
     },
     "trigger": {
       "comment": "`on <trigger>[(arg)] [local x] [if cond] {`",
-      "begin": "\\b(on)\\s+(?:(load|event|changed|change|push|class-added|class-removed)\\b|([A-Za-z_][A-Za-z0-9_-]*))",
+      "begin": "\\b(on)\\s+(?:(animation-end|animation-stop)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(property-changed|target-changed)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(class-added|class-removed)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(load|event|changed|change|push)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
       "end": "(?=\\{)",
       "beginCaptures": {
         "1": {
@@ -286,6 +286,46 @@
           "name": "support.function.trigger.nekomaid"
         },
         "3": {
+          "name": "punctuation.parenthesis.begin.nekomaid"
+        },
+        "4": {
+          "name": "entity.name.function.animation.nekomaid"
+        },
+        "5": {
+          "name": "punctuation.parenthesis.end.nekomaid"
+        },
+        "6": {
+          "name": "support.function.trigger.nekomaid"
+        },
+        "7": {
+          "name": "punctuation.parenthesis.begin.nekomaid"
+        },
+        "8": {
+          "patterns": [
+            {
+              "include": "#property-name"
+            }
+          ]
+        },
+        "9": {
+          "name": "punctuation.parenthesis.end.nekomaid"
+        },
+        "10": {
+          "name": "support.function.trigger.nekomaid"
+        },
+        "11": {
+          "name": "punctuation.parenthesis.begin.nekomaid"
+        },
+        "12": {
+          "name": "entity.other.attribute-name.class.nekomaid"
+        },
+        "13": {
+          "name": "punctuation.parenthesis.end.nekomaid"
+        },
+        "14": {
+          "name": "support.function.trigger.nekomaid"
+        },
+        "15": {
           "name": "invalid.illegal.trigger.nekomaid"
         }
       },
@@ -347,7 +387,7 @@
       ]
     },
     "play": {
-      "comment": "`play <anim> [for t] [at speed] [loop n] [then play ...];`",
+      "comment": "`play <anim> [for t] [at speed] [loop n] [continue] [and play ...] [then play ... | then emit ...];`",
       "begin": "\\b(play)\\s+(?:(none)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
       "end": ";",
       "beginCaptures": {
@@ -371,7 +411,7 @@
           "include": "#comments"
         },
         {
-          "match": "\\b(then)\\s+(play)\\s+(?:(none)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
+          "match": "\\b(then|and)\\s+(play)\\s+(?:(none)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
           "captures": {
             "1": {
               "name": "keyword.control.play.nekomaid"
@@ -388,7 +428,18 @@
           }
         },
         {
-          "match": "\\b(for|at|loop)\\b",
+          "match": "\\b(then)\\s+(emit)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.play.nekomaid"
+            },
+            "2": {
+              "name": "keyword.control.emit.nekomaid"
+            }
+          }
+        },
+        {
+          "match": "\\b(for|at|loop|continue)\\b",
           "name": "keyword.control.play.nekomaid"
         },
         {
@@ -397,12 +448,16 @@
       ]
     },
     "property": {
-      "comment": "`name: value;` in layouts, styles, animations, keyframes and `on` blocks.",
+      "comment": "`name: value [inherit] [target];` in layouts, styles, animations, keyframes and `on` blocks.",
       "begin": "([A-Za-z_][A-Za-z0-9_-]*)\\s*(:)",
       "end": ";",
       "beginCaptures": {
         "1": {
-          "name": "support.type.property-name.nekomaid"
+          "patterns": [
+            {
+              "include": "#property-name"
+            }
+          ]
         },
         "2": {
           "name": "punctuation.separator.key-value.nekomaid"
@@ -414,6 +469,15 @@
         }
       },
       "patterns": [
+        {
+          "comment": "Flags after a value, before the `;`. Not `name: target;`, where `target` is the value.",
+          "match": "(?<=[^\\s:])\\s+(inherit|target)(?=(?:\\s+(?:inherit|target))*\\s*;)",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.nekomaid"
+            }
+          }
+        },
         {
           "include": "#expression"
         }
@@ -451,6 +515,9 @@
         },
         {
           "include": "#number"
+        },
+        {
+          "include": "#keyframe-keywords"
         },
         {
           "include": "#constants"
@@ -713,6 +780,46 @@
       "comment": "Bare identifiers are string constants, like `column`, `auto` or `red`.",
       "match": "\\b[A-Za-z_][A-Za-z0-9_-]*",
       "name": "support.constant.property-value.nekomaid"
+    },
+    "property-name": {
+      "comment": "Property names. `meta-*` properties are never drawn, so they get their own scope.",
+      "patterns": [
+        {
+          "match": "\\bmeta-[A-Za-z0-9_-]*",
+          "name": "variable.other.property.meta.nekomaid"
+        },
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_-]*",
+          "name": "support.type.property-name.nekomaid"
+        }
+      ]
+    },
+    "keyframe-keywords": {
+      "comment": "`current` and `target` in keyframes, optionally reading another property: `target.width`.",
+      "patterns": [
+        {
+          "match": "\\b(current|target)(\\.)([A-Za-z_][A-Za-z0-9_-]*)",
+          "captures": {
+            "1": {
+              "name": "variable.language.nekomaid"
+            },
+            "2": {
+              "name": "punctuation.accessor.nekomaid"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#property-name"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "\\b(current|target)(?![A-Za-z0-9_-])",
+          "name": "variable.language.nekomaid"
+        }
+      ]
     }
   }
 }
