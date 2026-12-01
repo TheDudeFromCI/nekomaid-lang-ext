@@ -1,0 +1,36 @@
+# Publishes the extension to the Visual Studio Marketplace on every push to
+# main, using Marketplace Trusted Publishing (OIDC) instead of a stored token.
+#
+# The Marketplace's trusted publishing policy for the TheDudeFromCI publisher
+# names this repository, this file (publish.yml) and the `production`
+# environment, so none of those can be renamed without updating the policy.
+#
+# A version that is already on the Marketplace is skipped, so only pushes that
+# bump `version` in package.json publish anything.
+
+name: Publish
+
+on:
+  push:
+    branches: [main]
+
+# Never run two publishes at once; let the newest push win.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to the VS Marketplace
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish
+        run: npx --yes @vscode/vsce@4 publish --oidc --skip-duplicate
