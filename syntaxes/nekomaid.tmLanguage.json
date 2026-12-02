@@ -53,6 +53,9 @@
           "include": "#play"
         },
         {
+          "include": "#set"
+        },
+        {
           "include": "#property"
         },
         {
@@ -119,8 +122,8 @@
       "comment": "`import \"path\" [if cond];`"
     },
     "variable-declaration": {
-      "comment": "var / local / input declarations: `local name = expr;`",
-      "begin": "\\b(var|local|input)\\s+([A-Za-z_][A-Za-z0-9_-]*)\\s*(=)",
+      "comment": "var / local / input / state declarations: `local name = expr;`",
+      "begin": "\\b(var|local|input|state)\\s+([A-Za-z_][A-Za-z0-9_-]*)\\s*(=)",
       "end": ";",
       "beginCaptures": {
         "1": {
@@ -286,7 +289,7 @@
     },
     "trigger": {
       "comment": "`on <trigger>[(arg)] [local x] [if cond] {`",
-      "begin": "\\b(on)\\s+(?:(animation-end|animation-stop)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(property-changed|target-changed)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(class-added|class-removed)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(load|event|changed|change|push)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
+      "begin": "\\b(on)\\s+(?:(animation-end|animation-stop)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(property-changed|target-changed)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(class-added|class-removed)(?![A-Za-z0-9_-])(?:\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_-]*)\\s*(\\)))?|(load|event|changed|change|push|down-outside|press-outside|down|press|up|release|click|hover|enter|leave|submit|focus|blur)(?![A-Za-z0-9_-])|([A-Za-z_][A-Za-z0-9_-]*))",
       "end": "(?=\\{)",
       "beginCaptures": {
         "1": {
@@ -360,7 +363,7 @@
       ]
     },
     "emit": {
-      "comment": "`emit <expr> [on <interaction>] [if cond];`",
+      "comment": "`emit <expr> [if cond];` inside `on` blocks, `then emit` and keyframes. The old `emit <expr> on <interaction>;` form is an error: it is now `on <interaction> { emit <expr>; }`.",
       "begin": "\\b(emit)\\b",
       "end": ";",
       "beginCaptures": {
@@ -378,18 +381,8 @@
           "include": "#comments"
         },
         {
-          "match": "\\b(on)\\s+(?:(down|press|up|release|click|hover|enter|leave|changed|change|submit|focus|blur)\\b|([A-Za-z_][A-Za-z0-9_-]*))",
-          "captures": {
-            "1": {
-              "name": "keyword.control.nekomaid"
-            },
-            "2": {
-              "name": "support.constant.interaction.nekomaid"
-            },
-            "3": {
-              "name": "invalid.illegal.interaction.nekomaid"
-            }
-          }
+          "match": "\\b(on)\\s+[A-Za-z_][A-Za-z0-9_-]*(?![A-Za-z0-9_-])",
+          "name": "invalid.illegal.deprecated.emit-on.nekomaid"
         },
         {
           "include": "#expression"
@@ -452,6 +445,32 @@
           "match": "\\b(for|at|loop|continue)\\b",
           "name": "keyword.control.play.nekomaid"
         },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "set": {
+      "comment": "`set name = expr;` in `on` blocks changes a widget `state` or a global `var`. A property named `set` (`set: 1;`) is still a property.",
+      "begin": "\\b(set)\\s+([A-Za-z_][A-Za-z0-9_-]*)\\s*(=)(?!=)",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.set.nekomaid"
+        },
+        "2": {
+          "name": "variable.other.nekomaid"
+        },
+        "3": {
+          "name": "keyword.operator.assignment.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
         {
           "include": "#expression"
         }
