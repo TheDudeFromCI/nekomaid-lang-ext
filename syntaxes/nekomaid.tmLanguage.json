@@ -17,6 +17,9 @@
           "include": "#import"
         },
         {
+          "include": "#arg-declaration"
+        },
+        {
           "include": "#variable-declaration"
         },
         {
@@ -30,6 +33,9 @@
         },
         {
           "include": "#element-header"
+        },
+        {
+          "include": "#element-id"
         },
         {
           "include": "#class"
@@ -105,8 +111,12 @@
         },
         {
           "include": "#strings"
+        },
+        {
+          "include": "#expression"
         }
-      ]
+      ],
+      "comment": "`import \"path\" [if cond];`"
     },
     "variable-declaration": {
       "comment": "var / local / input declarations: `local name = expr;`",
@@ -508,6 +518,9 @@
           "include": "#strings"
         },
         {
+          "include": "#arg-ref"
+        },
+        {
           "include": "#variable-ref"
         },
         {
@@ -820,6 +833,57 @@
           "name": "variable.language.nekomaid"
         }
       ]
+    },
+    "arg-declaration": {
+      "comment": "Compile-time args: `arg name [of [values...]];`",
+      "begin": "\\b(arg)\\s+([A-Za-z_][A-Za-z0-9_-]*)",
+      "end": ";",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.arg.nekomaid"
+        },
+        "2": {
+          "name": "variable.other.constant.definition.nekomaid"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.nekomaid"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\bof\\b",
+          "name": "keyword.other.of.nekomaid"
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "element-id": {
+      "comment": "`id name;` names an element.",
+      "match": "\\b(id)\\s+([A-Za-z_][A-Za-z0-9_-]*)(?=\\s*;)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.id.nekomaid"
+        },
+        "2": {
+          "name": "entity.other.attribute-name.id.nekomaid"
+        }
+      }
+    },
+    "arg-ref": {
+      "comment": "Compile-time args: `@name`.",
+      "match": "(@)([A-Za-z_][A-Za-z0-9_-]*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.variable.nekomaid"
+        },
+        "2": {
+          "name": "variable.other.constant.arg.nekomaid"
+        }
+      }
     }
   }
 }
