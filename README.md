@@ -24,6 +24,9 @@ Highlighting for the full NekoMaid language:
 - Property flags: `inherit` and `target` after a value, and the `current`
   and `target` keywords in keyframes, including `target.width`.
 - Metadata properties (`meta-*`), colored apart from built-in properties.
+- Compile-time args: `arg name of [...]` declarations, `@name` references,
+  and conditions on `import`, `def` and `animation`.
+- Named elements: `id name;`.
 - Expressions: numbers with units (`px`, `%`, `s`, `ms`, `deg`), colors,
   strings with escapes, lists, dicts, operators, `if ... then ... else`,
   field access and builtin functions.
