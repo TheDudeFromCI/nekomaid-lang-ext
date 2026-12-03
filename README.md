@@ -7,14 +7,18 @@ UI (`.neko_ui`) files.
 
 Highlighting for the full NekoMaid language:
 
-- Global and local variables: `var`, `local`, `input` and `$references`.
+- Variables: `var`, `local`, `input`, widget `state` and `$references`, and
+  `set name = value;` in `on` blocks.
 - Layouts and widgets: `layout`, `with`, `def`, `output` and `in`, with
   native widgets (`div`, `p`, `button`, ...) told apart from custom widgets.
 - Styles and selectors: `style div +class !class`, `*` and conditional
   styles.
 - Conditions and loops: `if`, `for local x of`, and `class name if ...`.
-- Events and triggers: `emit ... on <interaction>`, `on <trigger>(...)`,
-  with unknown interaction and trigger names marked as errors. Trigger
+- Events and triggers: `on <trigger>(...)` and `emit`, including the
+  interaction triggers (`on click`, `on hover`, `on changed`, ...) and
+  `on down-outside`, with unknown trigger names marked as errors. The old
+  `emit ... on <interaction>;` form is marked as an error too; it is now
+  written `on <interaction> { emit ...; }`. Trigger
   arguments are colored by kind: animation names for `animation-end` and
   `animation-stop`, property names for `property-changed` and
   `target-changed`, and class names for `class-added` and `class-removed`.
